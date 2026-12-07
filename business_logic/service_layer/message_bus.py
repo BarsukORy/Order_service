@@ -29,12 +29,12 @@ class MessageBus(AbstractMessageBus):
 
     def __init__(
             self,
-            uow_factory: Callable[[], AbstractUnitOfWork],
+            uow: AbstractUnitOfWork,
             handlers_event: dict[type[Event], list[Callable]] | None = None,
             handlers_command: dict[type[Command], Callable] | None = None) -> None:
 
         self.queue: Deque[Message] = deque()
-        self.uow_factory = uow_factory
+        self.uow = uow
         self.handlers_event = handlers_event if handlers_event is not None else {}
         self.handlers_command = handlers_command if handlers_command is not None else {}
 
@@ -43,9 +43,9 @@ class MessageBus(AbstractMessageBus):
         while self.queue:
             message = self.queue.popleft()
             if isinstance(message, Command):
-                self.handle_commands(message, self.queue, self.uow_factory())
+                self.handle_commands(message, self.queue, self.uow)
             elif isinstance(message, Event):
-                self.handle_events(message, self.queue, self.uow_factory())
+                self.handle_events(message, self.queue, self.uow)
             else:
                 raise Exception(f'{message} was not an Event or Command')
 
